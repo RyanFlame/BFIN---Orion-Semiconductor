@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orion Semiconductor | Restructuring Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%231F1F1F%22/><text x=%2250%22 y=%2255%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22 font-size=%2260%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>O</text></svg>">    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">O</div>
+                <h2>Orion Lab</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active"><i class='bx bxs-dashboard icon'></i> Dashboard</a>
+                <a href="#" class="nav-item"><i class='bx bx-trending-up icon'></i> Market Sim</a>
+                <a href="#" class="nav-item"><i class='bx bx-file icon'></i> Board Memo</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">G7</div>
+                    <div class="user-info"><h4>Group 07</h4><p>Financial Team</p></div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="top-bar">
+                <div class="welcome-text">
+                    <h1>BFIN WS2025 Group Assignment</h1>
+                    <p>Orion Semiconductor • Distressed Debt Analysis</p>
+                </div>
+                <div class="header-actions">
+                    <div class="status-pill" id="zone-indicator">Zone: Distressed</div>
+                    <button class="action-btn primary" onclick="resetModel()">Reset Model</button>
+                </div>
+            </header>
+
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">💰</div>
+                    <div class="kpi-data">
+                        <h3>$<span id="val-asset-display">100.0</span>M</h3>
+                        <p>Enterprise Value (V)</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">📉</div>
+                    <div class="kpi-data">
+                        <h3 id="display-equity">$33.2M</h3>
+                        <p>Equity Value (Call)</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">🏛️</div>
+                    <div class="kpi-data">
+                        <h3 id="display-debt">$66.8M</h3>
+                        <p>Debt Value (Bond)</p>
+                    </div>
+                </div>
+                <div class="kpi-card alert" id="prob-card">
+                    <div class="kpi-icon">⚠️</div>
+                    <div class="kpi-data">
+                        <h3 id="display-prob">42.8%</h3>
+                        <p>Default Probability</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="analysis-grid">
+                
+                <div class="card control-panel">
+                    <div class="card-header">
+                        <h3>Scenario Controls</h3>
+                        <span class="badge">Input</span>
+                    </div>
+
+                    <div class="scenario-selector">
+                        <button class="pill-btn active" onclick="setScenario('base')">Status Quo</button>
+                        <button class="pill-btn warning" onclick="setScenario('singularity')">Singularity</button>
+                        <button class="pill-btn danger" onclick="setScenario('swan')">Black Swan</button>
+                    </div>
+
+                    <div class="slider-group">
+                        <label>Asset Value (V) <span class="val-display" id="disp-asset">$100M</span></label>
+                        <input type="range" min="50" max="150" value="100" class="slider" id="slider-asset" oninput="updateDashboard()">
+                    </div>
+
+                    <div class="slider-group">
+                        <label>Asset Volatility (σ) <span class="val-display" id="disp-vol">40%</span></label>
+                        <input type="range" min="10" max="90" value="40" class="slider" id="slider-vol" oninput="updateDashboard()">
+                    </div>
+
+                    <div class="slider-group">
+                        <label>Time to Maturity (T) <span class="val-display" id="disp-time">2.0 Yrs</span></label>
+                        <input type="range" min="0.5" max="5" step="0.5" value="2" class="slider" id="slider-time" oninput="updateDashboard()">
+                    </div>
+
+                    <div class="advanced-inputs" id="adv-details">
+
+                        <div class="slider-group">
+                            <div class="label-row">
+                                <label>Debt Face Value (F)</label>
+                                <span class="val-display" id="val-face">$85M</span>
+                            </div>
+                            <input type="range" min="50" max="120" value="85" class="slider" id="slider-face" oninput="updateDashboard()">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="label-row">
+                                <label>Risk-Free Rate (r)</label>
+                                <span class="val-display" id="val-rate">5.0%</span>
+                            </div>
+                            <input type="range" min="0" max="15" step="0.1" value="5" class="slider" id="slider-rate" oninput="updateDashboard()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card chart-panel">
+                    <div class="chart-header-row">
+                        <h3>Visual Analysis</h3>
+                        <div class="view-tabs">
+                            <button class="tab-btn active" onclick="switchView('merton')">Merton</button>
+                            <button class="tab-btn" onclick="switchView('tree')">Binomial Tree</button>
+                        </div>
+                    </div>
+                    
+                    <div id="view-merton" class="view-content active">
+                        <div class="chart-flex">
+                            <div class="chart-wrapper donut">
+                                <canvas id="structureChart"></canvas> </div>
+                            <div class="chart-wrapper bar">
+                                <canvas id="transferChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-tree" class="view-content" style="display:none;">
+                        <div class="tree-scroller" id="tree-container">
+                            </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="insight-row">
+                <div class="section-title">Strategic Action Matrix</div>
+                <div class="action-grid">
+                    
+                    <div class="action-card" id="card-credit">
+                        <div class="action-icon">🏷️</div>
+                        <div class="action-content">
+                            <h4>Debt Repurchase</h4>
+                            <p id="rec-credit-text">Buybacks accretive if price < 78¢.</p>
+                            <div class="status-tag" id="tag-credit">CHECK PRICE</div>
+                        </div>
+                    </div>
+
+                    <div class="action-card" id="card-pivot">
+                        <div class="action-icon">⚙️</div>
+                        <div class="action-content">
+                            <h4>Project Singularity</h4>
+                            <p id="rec-pivot-text">High risk. Transfers wealth to Equity.</p>
+                            <div class="status-tag red" id="tag-pivot">REJECT</div>
+                        </div>
+                    </div>
+
+                    <div class="action-card" id="card-gov">
+                        <div class="action-icon">⚖️</div>
+                        <div class="action-content">
+                            <h4>Agency Conflict</h4>
+                            <p id="rec-gov-text">Bondholders likely to sue for MAC.</p>
+                            <div class="status-tag yellow" id="tag-gov">WARNING</div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <div id="section-market-sim" class="main-section" style="display: none;">
+                <header class="section-header">
+                    <h2>Bivariate Sensitivity Analysis</h2>
+                    <p>Two-Way Sensitivity of Default Probability to Asset Value (V) and Volatility (σ).</p>
+                </header>
+
+                <section class="analysis-grid">
+                    
+                    <div class="card control-panel">
+                        <div class="card-header">
+                            <h3>Stress Constants</h3>
+                            <span class="badge">Config</span>
+                        </div>
+                        
+                        <p style="font-size: 12px; color: #666; margin-bottom: 20px;">
+                            Adjust these structural parameters to see how the "Insolvency Zone" (Red) expands or contracts.
+                        </p>
+
+                        <div class="slider-group">
+                            <div class="label-row">
+                                <label>Debt Face Value (F)</label>
+                                <span class="val-display" id="val-sim-face">$85M</span>
+                            </div>
+                            <input type="range" min="50" max="120" value="85" class="slider" id="slider-sim-face" oninput="syncSim('face')">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="label-row">
+                                <label>Risk-Free Rate (r)</label>
+                                <span class="val-display" id="val-sim-rate">5.0%</span>
+                            </div>
+                            <input type="range" min="0" max="15" step="0.1" value="5" class="slider" id="slider-sim-rate" oninput="syncSim('rate')">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="label-row">
+                                <label>Time to Maturity (T)</label>
+                                <span class="val-display" id="val-sim-time">2.0 Yrs</span>
+                            </div>
+                            <input type="range" min="0.5" max="5" step="0.5" value="2" class="slider" id="slider-sim-time" oninput="syncSim('time')">
+                        </div>
+
+                        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                            <button class="action-btn primary" style="width: 100%;" onclick="runSimulation()">
+                                <i class='bx bx-refresh'></i> Re-Run Heatmap
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card sim-card">
+                        <div class="sim-controls">
+                            <h3>Insolvency Heatmap</h3>
+                            <div class="legend">
+                                <span class="dot green"></span> Safe (<20%)
+                                <span class="dot yellow"></span> Distressed (20-50%)
+                                <span class="dot red"></span> Insolvent (>50%)
+                            </div>
+                        </div>
+                        
+                        <div class="heatmap-wrapper" style="position: relative; display: flex; justify-content: center;">
+                            <div class="heatmap-axis-y" style="left: -10px;">Volatility (σ) ⬆</div>
+                            
+                            <div class="heatmap-container" id="heatmap-grid">
+                                </div>
+                        </div>
+                        
+                        <div class="heatmap-axis-x">Asset Value (V) ➝</div>
+                    </div>
+
+                </section>
+            </div>
+
+            <div id="section-board-memo" class="main-section" style="display: none;">
+    
+                <div class="memo-container">
+                    <div class="memo-paper">
+                        
+                        <header class="memo-header">
+                            <div class="memo-brand">
+                                <div class="memo-logo">O</div>
+                                <span>ORION SEMICONDUCTOR</span>
+                            </div>
+                            <div class="memo-meta">
+                                <p><strong>TO:</strong> Board of Directors</p>
+                                <p><strong>FROM:</strong> Financial Restructuring Team (Group 07)</p>
+                                <p><strong>DATE:</strong> <span id="memo-date">January 6, 2026</span></p>
+                                <p><strong>SUBJECT:</strong> Strategic Capital Structure Assessment</p>
+                            </div>
+                            <div class="memo-divider"></div>
+                        </header>
+
+                        <div class="memo-controls">
+                            <span class="control-label">View Analysis For:</span>
+                            <div class="toggle-group">
+                                <button class="memo-toggle active" onclick="setMemoView('base')">Status Quo</button>
+                                <button class="memo-toggle" onclick="setMemoView('singularity')">Project Singularity</button>
+                            </div>
+                        </div>
+
+                        <div class="memo-body">
+                            
+                            <h4>1. Executive Summary</h4>
+                            <p>
+                                Orion Semiconductor is currently in the <strong id="memo-zone" class="highlight-red">Distressed Zone</strong>. 
+                                Our structural model indicates a default probability of <strong id="memo-prob">42.8%</strong>. 
+                                The firm faces a critical decision regarding its debt obligations and operational pivots.
+                            </p>
+
+                            <h4>2. Distressed Debt Valuation & Buyback Opportunity</h4>
+                            <p>
+                                A distressed debt fund has offered to sell Orion's bonds at <strong>75.0 cents</strong> on the dollar. 
+                                Based on current asset volatility (<span id="memo-vol">40%</span>), our Merton model values the debt at <strong id="memo-debt-price">78.5 cents</strong>.
+                            </p>
+                            <div class="memo-callout" id="memo-buyback-box">
+                                <strong>RECOMMENDATION: <span class="tag-green">EXECUTE BUYBACK</span></strong>
+                                <br>
+                                The market is underpricing our debt. Repurchasing at 75¢ generates an immediate arbitrage gain of 
+                                <strong id="memo-arb-gain">$2.9M</strong> for shareholders.
+                            </div>
+
+                            <h4>3. Strategic Assessment: "Project Singularity"</h4>
+                            <p>
+                                Management proposes shifting to AI chips, raising asset volatility to <strong>70%</strong>. 
+                                While this increases Equity Value, it creates a severe agency conflict.
+                            </p>
+                            <ul class="memo-list">
+                                <li><strong>Wealth Transfer:</strong> This pivot transfers approximately <strong id="memo-transfer">~$12.9M</strong> of value from Bondholders to Shareholders.</li>
+                                <li><strong>Credit Impact:</strong> Default probability spikes to <strong id="memo-new-prob">59.1%</strong>, likely triggering immediate covenant breaches.</li>
+                            </ul>
+                            
+                            <div class="memo-callout danger" id="memo-pivot-box">
+                                <strong>VERDICT: <span class="tag-red">CONDITIONAL REJECTION</span></strong>
+                                <br>
+                                Do not approve Project Singularity unilaterally. Use the <em>threat</em> of this pivot to negotiate a haircut with lenders, 
+                                but do not execute without creditor consent to avoid litigation.
+                            </div>
+
+                        </div>
+
+                        <footer class="memo-footer">
+                            <p>CONFIDENTIAL - FOR BOARD USE ONLY</p>
+                            <p>Generated via Merton Structural Model Engine</p>
+                        </footer>
+
+                    </div>
+                </div>
+            </div>
+
+
+
+        </main>
+    </div>
+
+
+
+    <script src="financial_engine.js"></script> 
+</body>
+</html>
